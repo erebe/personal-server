@@ -30,7 +30,7 @@ spec:
       containers:
       - name: warpgate
         # Startup migrates the database; rollback needs a pre-upgrade /data backup.
-        image: ghcr.io/warp-tech/warpgate:0.31.1
+        image: ghcr.io/warp-tech/warpgate:0.32.0
         args:
           - "-c"
           - "/data/warpgate.yaml"
