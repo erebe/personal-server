@@ -27,7 +27,7 @@ spec:
                 - toybox
       containers:
       - name: dashy
-        image: docker.io/lissy93/dashy:4.10.0
+        image: docker.io/lissy93/dashy:4.10.4
         imagePullPolicy: IfNotPresent
         env:
         - name: HOST
