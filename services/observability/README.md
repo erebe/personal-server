@@ -10,6 +10,9 @@ just observability            # deploy / upgrade everything
 just observability_password   # print the Grafana admin password
 ```
 
+Put Helm 3 on `PATH` when using this recipe: Helm 4 expects a post-renderer
+plugin and rejects the executable that makes grafana-mcp's Service dual-stack.
+
 Grafana is at <https://obs.erebe.eu> (the `*.erebe.eu` wildcard already
 points at the envoy Gateway, so there is no DNS record to add). Prometheus and
 Loki are deliberately **not** routed from outside - neither has authentication
@@ -24,14 +27,14 @@ kubectl -n observability port-forward svc/loki 3100:3100
 
 | Release | Chart | Provides |
 | --- | --- | --- |
-| `loki` | `grafana/loki` 7.3.0 | StatefulSet, 1 pod, 50Gi |
-| `kube-prometheus-stack` | `prometheus-community/kube-prometheus-stack` 90.0.0 | Prometheus (1, 50Gi), Grafana (1, 10Gi), operator, kube-state-metrics |
-| `alloy` | `grafana/alloy` 1.12.1 | DaemonSet, all nodes - pod logs + host metrics |
-| `alloy-events` | `grafana/alloy` 1.12.1 | Deployment, 1 pod - Kubernetes events |
-| `grafana-mcp` | `grafana-community/grafana-mcp` 0.22.0 | MCP server over Grafana, ClusterIP only |
+| `loki` | `grafana/loki` 7.7.0 | StatefulSet, 1 pod, 50Gi |
+| `kube-prometheus-stack` | `prometheus-community/kube-prometheus-stack` 94.4.1 | Prometheus (1, 50Gi), Grafana (1, 10Gi), operator, kube-state-metrics |
+| `alloy` | `grafana/alloy` 1.16.0 | DaemonSet, all nodes - pod logs + host metrics |
+| `alloy-events` | `grafana/alloy` 1.16.0 | Deployment, 1 pod - Kubernetes events |
+| `grafana-mcp` | `grafana-community/grafana-mcp` 0.39.0 | MCP server over Grafana, ClusterIP only |
 
 Plus the operator CRDs from `prometheus-community/prometheus-operator-crds`
-31.0.1, applied separately - see below.
+33.0.2, applied separately - see below.
 
 Single instance throughout: Loki is one `-target=all` binary on a local
 filesystem, Prometheus is one replica, Grafana keeps state in sqlite on its own
@@ -65,8 +68,9 @@ the server itself uses. `just observability_mcp_token` prints it.
 variants of `--address` - `localhost:8000`, `127.0.0.1:8000`, `[::1]:8000`, see
 `DefaultAllowedHosts` in `http_security.go` - so a client connecting to
 `http://10.200.1.2:8000` sends `Host: 10.200.1.2:8000`, matches nothing, and is
-rejected with **403**. It is DNS-rebinding protection, and the mesh addresses
-plus the in-cluster Service names have to be listed explicitly.
+rejected with **403**. The chart supplies loopback and in-cluster Service names;
+`allowedHosts.extra` adds the mesh addresses without removing the localhost
+entry its health probe needs.
 
 That works through `service.externalIPs`, set to scw's Kubernetes InternalIPs -
 which are its wireguard addresses, per `node-ip` in `nodes/scw/k3s/config.yaml`.
@@ -118,7 +122,7 @@ upstream). The alternative, `grafana.apiKeySecret`, needs a service account
 token minted by hand through the Grafana UI or API - Grafana has no way to
 provision one declaratively - so it would add a manual step for no gain.
 
-`disabledCategories` drops `oncall`, `incident`, `sift`, `asserts` and
+`disabledCategories` drops `oncall`, `incident`, `asserts` and
 `pyroscope` - Grafana Cloud and Enterprise features that do not exist in this
 install, so leaving them registered only offers tools that always error.
 
@@ -133,7 +137,7 @@ dashboards and the kubernetes-mixin rules come along for free.
 `crds.enabled: false`, and `just observability` applies them out of band:
 
 ```
-helm template kps-crds prometheus-community/prometheus-operator-crds --version 31.0.1 \
+helm template kps-crds prometheus-community/prometheus-operator-crds --version 33.0.2 \
   | kubectl apply --server-side --force-conflicts -f -
 ```
 

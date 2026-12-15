@@ -19,7 +19,7 @@ resources:
 configMapGenerator:
   - name: karakeep-configuration
     literals:
-      - KARAKEEP_VERSION=release
+      - KARAKEEP_VERSION=0.35.0
       - NEXTAUTH_URL=http://localhost:3000
 generators:
   - secret-generator.yaml

@@ -11,6 +11,9 @@ MTU = {{ wg_mtu }}
 PublicKey = {{ ansible_facts.ROUTER_PUBLIC_KEY }}
 AllowedIPs = 10.200.0.0/23, fd00:cafe::/32
 Endpoint = 192.168.1.1:995
+# The router holds no Endpoint for us and our traffic all goes via direct peers,
+# so without this it never learns where we are and drops relayed packets.
+PersistentKeepalive = 20
 
 # Server (hetzner), hub of the public subnet. Direct tunnel over WAN instead of
 # hairpinning through the router: the /24 + /64 win longest-prefix over the

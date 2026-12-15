@@ -1,7 +1,8 @@
-FROM almir/webhook:2.8.0
+FROM almir/webhook:2.8.3
 LABEL org.opencontainers.image.source https://github.com/erebe/personal-server
 
-RUN adduser -D -u 1000 abc && \
-    apk add --no-cache kubectl --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing
+# 2.8.3 supplies the UID 1000 webhook user; apk still needs root during the build.
+USER root
+RUN apk add --no-cache kubectl
 
-USER abc
+USER webhook

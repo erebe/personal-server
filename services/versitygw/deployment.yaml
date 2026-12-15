@@ -23,7 +23,7 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
       containers:
       - name: versitygw
-        image: ghcr.io/versity/versitygw:v1.8.0
+        image: ghcr.io/versity/versitygw:v1.11.0
         imagePullPolicy: IfNotPresent
         # Global flags precede `posix`; its flags and the root dir follow it.
         # --port omitted: upstream default is :7070.

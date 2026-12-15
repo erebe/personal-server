@@ -57,6 +57,8 @@ postgres:
 
 # Loki + Prometheus + Grafana on scw, Alloy as a DaemonSet everywhere
 observability:
+	# Fail before any apply: Helm 4 rejects grafana-mcp's executable post-renderer.
+	@case "$(helm version --short)" in v3.*) ;; *) echo "observability requires Helm 3 on PATH" >&2; exit 1 ;; esac
 	helm repo add grafana https://grafana.github.io/helm-charts
 	helm repo add grafana-community https://grafana-community.github.io/helm-charts
 	helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
@@ -66,16 +68,16 @@ observability:
 	sops -d secrets/grafana-mcp.yml | kubectl apply -f -
 	# CRDs first, and out of band: helm does not upgrade CRDs on `helm upgrade`,
 	# and at ~4.4MB these need server-side apply. Same pattern as `just envoy`.
-	helm template kps-crds prometheus-community/prometheus-operator-crds --version 31.0.1 | kubectl apply --server-side --force-conflicts -f -
-	helm upgrade --install loki grafana/loki --version 7.3.0 --namespace observability -f observability/loki-values.yaml
-	helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack --version 90.0.0 --namespace observability -f observability/kube-prometheus-stack-values.yaml
-	helm upgrade --install alloy grafana/alloy --version 1.12.1 --namespace observability -f observability/alloy-values.yaml
-	helm upgrade --install alloy-events grafana/alloy --version 1.12.1 --namespace observability -f observability/alloy-events-values.yaml
+	helm template kps-crds prometheus-community/prometheus-operator-crds --version 33.0.2 | kubectl apply --server-side --force-conflicts -f -
+	helm upgrade --install loki grafana/loki --version 7.7.0 --namespace observability -f observability/loki-values.yaml
+	helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack --version 94.4.1 --namespace observability -f observability/kube-prometheus-stack-values.yaml
+	helm upgrade --install alloy grafana/alloy --version 1.16.0 --namespace observability -f observability/alloy-values.yaml
+	helm upgrade --install alloy-events grafana/alloy --version 1.16.0 --namespace observability -f observability/alloy-events-values.yaml
 	# Dashboards the repo owns. The kube-prometheus-stack sidecar watches for
 	# grafana_dashboard=1 in every namespace, so a labelled ConfigMap is the whole
 	# provisioning mechanism - Grafana's own API is not the source of truth here.
 	kubectl create configmap grafana-dashboards-repo --namespace observability --from-file=observability/dashboards/ --dry-run=client -o yaml | kubectl label --local -f - grafana_dashboard=1 -o yaml --dry-run=client | kubectl apply -f -
-	helm upgrade --install grafana-mcp grafana-community/grafana-mcp --version 0.22.0 --namespace observability -f observability/grafana-mcp-values.yaml --post-renderer observability/grafana-mcp-patch/postrender.sh
+	helm upgrade --install grafana-mcp grafana-community/grafana-mcp --version 0.39.0 --namespace observability -f observability/grafana-mcp-values.yaml --post-renderer observability/grafana-mcp-patch/postrender.sh
 
 # Print the provisioned Grafana admin password
 observability_password:
@@ -96,7 +98,10 @@ csi:
 	set -euo pipefail
 	helm repo add democratic-csi https://democratic-csi.github.io/charts/
 	helm repo update democratic-csi
+	# Resizer 2.x watches VolumeAttributesClasses; chart 0.15.1 lacks that RBAC.
+	kubectl apply -f csi/sidecar-rbac.yaml
 	helm upgrade --install local-hostpath democratic-csi/democratic-csi \
+	    --version 0.15.1 \
 	    --namespace democratic-csi --create-namespace \
 	    --values csi/local-hostpath-values.yaml
 	# The two NFS releases share proxmox's root ssh login. Kept out of the values
@@ -107,6 +112,7 @@ csi:
 	PROXMOX_ROOT_PASSWORD="$(sops -d --extract '["ROOT_PASSWORD"]' ../secrets/proxmox.yml)"
 	for pool in nvme hdd; do
 	    helm upgrade --install "zfs-nfs-${pool}" democratic-csi/democratic-csi \
+	        --version 0.15.1 \
 	        --namespace democratic-csi --create-namespace \
 	        --values "csi/zfs-nfs-${pool}-values.yaml" \
 	        --set-string "driver.config.sshConnection.password=${PROXMOX_ROOT_PASSWORD}"

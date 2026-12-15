@@ -25,7 +25,7 @@ spec:
             name: karakeep-secrets
         - configMapRef:
             name: karakeep-configuration
-        image: ghcr.io/karakeep-app/karakeep:release
+        image: ghcr.io/karakeep-app/karakeep:0.35.0
         imagePullPolicy: Always
         name: web
         ports:

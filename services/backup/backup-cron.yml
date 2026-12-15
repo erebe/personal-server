@@ -19,7 +19,7 @@ spec:
             value: "server"
           containers:
           - name: backup
-            image: alpine
+            image: alpine:3.24.4
             args:
             - /bin/sh
             - -c

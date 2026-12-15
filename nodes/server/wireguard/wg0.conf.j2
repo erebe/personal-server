@@ -35,6 +35,9 @@ AllowedIPs = 10.200.1.52/32, fd00:cafe:1::52/128
 PublicKey = {{ ansible_facts.SCW_PUBLIC_KEY }}
 AllowedIPs = 10.200.1.2/32, fd00:cafe:1::2/128
 Endpoint = {{ scw_ipv4 }}:995
+{# Mirrors scw's own keepalive, so a server-side restart re-handshakes without
+   waiting for traffic. Jinja comment: the render stays byte-identical to live. #}
+PersistentKeepalive = 20
 
 # LAN nodes behind the router (192.168.1.0/24), direct tunnels instead of being
 # relayed by the router peer above. No Endpoint: they are NATed, so the server

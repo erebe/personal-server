@@ -10,13 +10,10 @@ deploymentMode: SingleBinary
 loki:
   auth_enabled: false
 
-  # Chart 7.3.0 declares appVersion 3.6.12, but its own `loki.image.tag` default
-  # is still 3.6.11 - so the chart ships one patch behind the version it says it
-  # was built for. Pin the tag the appVersion names. (Loki upstream is at 3.7.7;
-  # not jumping there, because this chart templates the Loki config and has not
-  # been updated for 3.7.)
+  # Match chart 7.7.0's appVersion; newer Loki minors need their config reviewed
+  # against this chart before upgrading the binary alone.
   image:
-    tag: "3.6.12"
+    tag: "3.6.20"
 
   commonConfig:
     # One ingester means one copy. Leaving this at the chart default of 3 makes

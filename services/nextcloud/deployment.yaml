@@ -20,7 +20,7 @@ spec:
       - name: nextcloud
         # Bump one major at a time: the image's init sleeps forever instead of
         # starting when the data is more than one major behind it.
-        image: linuxserver/nextcloud:35.0.2-ls460
+        image: linuxserver/nextcloud:35.0.3-ls5
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8083

@@ -37,17 +37,15 @@ grafana:
 env:
   GRAFANA_ORG_ID: "1"
 
+# Chart 0.39 generates a token by default. Reuse ours or existing clients get 401.
+serverAuth:
+  tokenSecret:
+    name: grafana-mcp
+    key: server-auth-token
+
 # The same secret the Grafana release uses, applied by `just observability`.
 # GRAFANA_USERNAME/GRAFANA_PASSWORD are a documented auth mode for mcp-grafana.
 envValueFrom:
-  # Authenticates *callers to this MCP server* - distinct from the Grafana
-  # credentials below. With it set, a request without
-  # `Authorization: Bearer <token>` is rejected with 401.
-  MCP_GRAFANA_SERVER_TOKEN:
-    secretKeyRef:
-      name: grafana-mcp
-      key: server-auth-token
-
   GRAFANA_USERNAME:
     secretKeyRef:
       name: grafana-admin
@@ -57,17 +55,12 @@ envValueFrom:
       name: grafana-admin
       key: admin-password
 
-# Host-header allowlist for the SSE listener - DNS-rebinding protection.
-#
-# This is not optional here. Left unset it defaults to the loopback variants of
-# --address (localhost:8000, 127.0.0.1:8000, [::1]:8000 - see
-# DefaultAllowedHosts in http_security.go), so a client connecting to
-# http://10.200.1.2:8000 sends `Host: 10.200.1.2:8000`, matches nothing, and is
-# rejected with 403. The mesh addresses and the in-cluster Service names have to
-# be listed explicitly.
-extraArgs:
-  - "--allowed-hosts"
-  - "10.200.1.2:8000,[fd00:cafe:1::2]:8000,grafana-mcp:8000,grafana-mcp.observability:8000,grafana-mcp.observability.svc.cluster.local:8000"
+# Keep the chart's Service and loopback hosts: /healthz uses Host: localhost:8000.
+# Add mesh addresses or VPN clients get 403 from DNS-rebinding protection.
+allowedHosts:
+  extra:
+    - "10.200.1.2:8000"
+    - "[fd00:cafe:1::2]:8000"
 
 # Read-only. The server authenticates as Grafana **admin**, so leaving write
 # tools registered would let anything that reaches this port create, modify or
@@ -81,7 +74,6 @@ disableWrite: true
 disabledCategories:
   - oncall
   - incident
-  - sift
   - asserts
   - pyroscope
 

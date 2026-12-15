@@ -8,4 +8,5 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 20Gi
+      # Already expanded in the cluster; 20Gi makes apply fail as a PVC shrink.
+      storage: 200Gi

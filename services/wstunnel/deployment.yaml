@@ -15,7 +15,7 @@ spec:
       #dnsPolicy: ClusterFirstWithHostNet
       containers:
       - name: wstunnel
-        image: ghcr.io/erebe/wstunnel:latest
+        image: ghcr.io/erebe/wstunnel:v11.1.0
         imagePullPolicy: Always
         args:
         - "./wstunnel"

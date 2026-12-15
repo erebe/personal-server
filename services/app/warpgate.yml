@@ -29,7 +29,8 @@ spec:
                 - toybox
       containers:
       - name: warpgate
-        image: ghcr.io/warp-tech/warpgate:v0.8.1
+        # Startup migrates the database; rollback needs a pre-upgrade /data backup.
+        image: ghcr.io/warp-tech/warpgate:0.31.1
         args:
           - "-c"
           - "/data/warpgate.yaml"

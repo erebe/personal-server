@@ -1,0 +1,26 @@
+# Chart 0.15.1 predates the resizer's VolumeAttributesClass informer; without
+# this permission it loops on Forbidden even when no claim uses that feature.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: democratic-csi-volumeattributesclasses
+rules:
+  - apiGroups: [storage.k8s.io]
+    resources: [volumeattributesclasses]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: democratic-csi-volumeattributesclasses
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: democratic-csi-volumeattributesclasses
+subjects:
+  - kind: ServiceAccount
+    name: zfs-nfs-nvme-democratic-csi-controller-sa
+    namespace: democratic-csi
+  - kind: ServiceAccount
+    name: zfs-nfs-hdd-democratic-csi-controller-sa
+    namespace: democratic-csi

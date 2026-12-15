@@ -167,6 +167,10 @@ driver:
       shareHost: "[fd00:cafe::7]"
 
 controller:
+  # Chart 0.15.1 still defaults to floating driver images and 2023 sidecars.
+  driver:
+    image:
+      tag: v1.9.5
   # Both sidecars default to --v=5, where client-go logs `successfully renewed
   # lease` every 5s and the resizer logs a no-op pass per PVC on top: measured
   # at 24 of 25 provisioner lines and 48 of 52 resizer lines, all of it shipped
@@ -177,8 +181,14 @@ controller:
   # rounds down to 0 - every `just csi` that changes the pod template runs two
   # provisioners against this driver until the old pod exits.
   externalProvisioner:
+    image:
+      # 6.x requires Kubernetes >=1.34; this cluster runs 1.35.
+      tag: v6.4.1
     verbosityLevel: 2
   externalResizer:
+    image:
+      # Requires the VolumeAttributesClass permission in sidecar-rbac.yaml.
+      tag: v2.3.1
     verbosityLevel: 2
 
   # Nothing to attach - see csiDriver.attachRequired.
@@ -204,6 +214,15 @@ controller:
       operator: "Exists"
 
 node:
+  cleanup:
+    image:
+      tag: 1.38.0
+  driver:
+    image:
+      tag: v1.9.5
+  driverRegistrar:
+    image:
+      tag: v2.18.1
   # Both are the chart's defaults; both are restated because the sibling
   # local-hostpath release turns them off and the reason does not carry over.
   #
