@@ -34,7 +34,7 @@ spec:
                 - dns
       containers:
       - name: adguard
-        image: adguard/adguardhome:v1.0.1
+        image: adguard/adguardhome:v1.0.2
         imagePullPolicy: IfNotPresent
         ports:
           - containerPort: 80
