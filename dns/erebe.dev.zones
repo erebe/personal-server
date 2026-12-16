@@ -5,8 +5,6 @@
 @ 10800 IN AAAA 2a01:4f8:c013:7b8::1
 *   1800    IN  HTTPS   1 . alpn="h3,h2,http/1.1" ipv4hint=49.13.58.9  ipv6hint=2a01:4f8:c013:7b8::1
 ws 10800 IN A 78.46.254.0
-scw 10800 IN A 151.115.97.109
-scw 10800 IN AAAA 2001:bc8:1f90:b:7ec2:55ff:fe9e:880c
 * 10800 IN A 49.13.58.9
 * 10800 IN AAAA 2a01:4f8:c013:7b8::1
 @ 10800 IN MX 1 mail.erebe.eu.
