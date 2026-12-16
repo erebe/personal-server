@@ -28,9 +28,6 @@ spec:
   # Local, not Cluster: the only backend is pinned to scw anyway, and this keeps
   # the client's source address instead of SNATing every S3 request to the node.
   externalTrafficPolicy: Local
-  # scw's own WAN addresses, matching the s3/*.s3 records in
-  # dns/erebe.eu.zones. Cilium's kube-proxy replacement programs these, so no
-  # hostNetwork and no hostPort is needed to answer on them.
   ports:
     - protocol: TCP
       port: 443
