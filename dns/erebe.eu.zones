@@ -14,14 +14,3 @@ ws 10800 IN A 78.46.254.0
 *.warp 10800 IN A 49.13.58.9
 *.warp 10800 IN AAAA 2a01:4f8:c013:7b8::1
 cafe 10800 IN AAAA 2a01:4f8:c013:7b8::cafe
-scw 10800 IN A 151.115.97.109
-scw 10800 IN AAAA 2001:bc8:1f90:b:7ec2:55ff:fe9e:880c
-; s3 must be explicit: the `*` wildcard above would otherwise answer
-; s3.erebe.eu with server's IPs. Naming the node also suppresses the
-; wildcard HTTPS record for this name (RFC 4592 - an existing node cancels
-; wildcard synthesis for every type). `*.s3` carries the virtual-host style
-; bucket names and needs its own record; `*` never matches two labels.
-s3 10800 IN A 151.115.97.109
-s3 10800 IN AAAA 2001:bc8:1f90:b:7ec2:55ff:fe9e:880c
-*.s3 10800 IN A 151.115.97.109
-*.s3 10800 IN AAAA 2001:bc8:1f90:b:7ec2:55ff:fe9e:880c
