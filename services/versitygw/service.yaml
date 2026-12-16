@@ -31,9 +31,6 @@ spec:
   # scw's own WAN addresses, matching the s3/*.s3 records in
   # dns/erebe.eu.zones. Cilium's kube-proxy replacement programs these, so no
   # hostNetwork and no hostPort is needed to answer on them.
-  externalIPs:
-    - 151.115.97.109
-    - 2001:bc8:1f90:b:7ec2:55ff:fe9e:880c
   ports:
     - protocol: TCP
       port: 443
