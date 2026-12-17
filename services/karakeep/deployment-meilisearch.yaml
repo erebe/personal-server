@@ -23,7 +23,7 @@ spec:
             name: karakeep-configuration
         # Newer minors cannot open this 1.11 database; dump/import or rebuild the
         # index before moving to Karakeep's recommended 1.55.0.
-        image: getmeili/meilisearch:v1.11.3
+        image: getmeili/meilisearch:v1.60.2
         imagePullPolicy: IfNotPresent
         name: meilisearch
         volumeMounts:
